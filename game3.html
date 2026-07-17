@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flag to Capital - Flag Guesser</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="top-bar">
+      <a href="index.html" class="btn btn-secondary">&larr; Menu</a>
+      <span id="player-name-display" class="player-chip"></span>
+    </div>
+
+    <header class="game-header">
+      <h1 id="game-title">Flag to Capital</h1>
+      <div class="hud">
+        <div class="hud-stat">
+          <span class="hud-label">Round</span>
+          <span class="hud-value" id="round-counter">1 / 10</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Time</span>
+          <span class="hud-value" id="timer-display">10.0s</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="score-display">0</span>
+        </div>
+      </div>
+      <div class="timer-bar">
+        <div class="timer-bar-fill" id="timer-bar-fill"></div>
+      </div>
+    </header>
+
+    <main id="game-main">
+      <div id="prompt-area"></div>
+      <div id="options-area" class="options-grid"></div>
+      <div id="feedback-area" class="feedback-area"></div>
+    </main>
+
+    <section id="results-screen" class="card hidden">
+      <h2>Results</h2>
+      <div class="results-final-score"><span id="final-score">0</span></div>
+      <div class="results-score-label">points</div>
+
+      <div class="results-actions">
+        <button class="btn" id="share-btn">Share Results</button>
+        <button class="btn btn-secondary" id="play-again-btn">Play Again</button>
+        <a class="btn btn-secondary" href="index.html">Back to Menu</a>
+      </div>
+      <div class="share-confirmation" id="share-confirmation"></div>
+
+      <h3>Round breakdown</h3>
+      <div class="table-scroll">
+        <table class="breakdown-table">
+          <thead>
+            <tr><th>Round</th><th>Country</th><th>Result</th><th>Time</th><th>Points</th></tr>
+          </thead>
+          <tbody id="breakdown-body"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:18px;">Leaderboard (this game, top 10)</h3>
+      <div class="table-scroll">
+        <table class="leaderboard-table">
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Score</th><th>Date</th></tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-danger" id="clear-leaderboard-btn" style="margin-top:14px;">Clear leaderboard</button>
+    </section>
+  </div>
+
+  <script src="data/countries.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="js/distractors.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/game-common.js"></script>
+  <script>
+    // Require a player name; if missing (e.g. direct link), send back to the menu to set one.
+    if (!getPlayerName()) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("player-name-display").textContent = `Playing as ${getPlayerName()}`;
+    }
+
+    const dom = {
+      gameTitle: document.getElementById("game-title"),
+      roundCounter: document.getElementById("round-counter"),
+      timerDisplay: document.getElementById("timer-display"),
+      timerBarFill: document.getElementById("timer-bar-fill"),
+      scoreDisplay: document.getElementById("score-display"),
+      promptArea: document.getElementById("prompt-area"),
+      optionsArea: document.getElementById("options-area"),
+      feedbackArea: document.getElementById("feedback-area"),
+      gameMain: document.getElementById("game-main"),
+      resultsScreen: document.getElementById("results-screen"),
+      finalScore: document.getElementById("final-score"),
+      breakdownBody: document.getElementById("breakdown-body"),
+      leaderboardBody: document.getElementById("leaderboard-body"),
+      shareBtn: document.getElementById("share-btn"),
+      shareConfirmation: document.getElementById("share-confirmation"),
+      clearLeaderboardBtn: document.getElementById("clear-leaderboard-btn"),
+      playAgainBtn: document.getElementById("play-again-btn"),
+    };
+
+    const game = new FlagGame("flag-to-capital", dom);
+    game.start();
+  </script>
+</body>
+</html>

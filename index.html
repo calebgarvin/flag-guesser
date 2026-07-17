@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flag Guesser Suite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="page-wrap">
+    <header>
+      <h1 class="suite-title">🌍 Flag Guesser</h1>
+      <p class="suite-subtitle">Three fast-paced flag &amp; geography quizzes. How well do you know the world?</p>
+    </header>
+
+    <section class="card">
+      <h3>Your name</h3>
+      <div class="name-entry">
+        <input type="text" id="player-name-input" placeholder="Enter your name to play" maxlength="24" autocomplete="off">
+      </div>
+      <p class="hint-text">
+        Used for this session's leaderboard entries. Stored only in this browser tab -
+        re-enter it if you open a new tab.
+      </p>
+    </section>
+
+    <section class="game-list">
+      <a class="game-card" href="game1.html" data-requires-name>
+        <span class="game-emoji">🏳️</span>
+        <h3>Flag to Country</h3>
+        <p>See a flag, pick the country name. 10 rounds, 10 seconds each.</p>
+      </a>
+      <a class="game-card" href="game2.html" data-requires-name>
+        <span class="game-emoji">🗺️</span>
+        <h3>Country to Flag</h3>
+        <p>See a country name, pick the right flag from 6 lookalikes.</p>
+      </a>
+      <a class="game-card" href="game3.html" data-requires-name>
+        <span class="game-emoji">🏛️</span>
+        <h3>Flag to Capital</h3>
+        <p>See a flag, name the capital. The toughest of the three.</p>
+      </a>
+    </section>
+
+    <section class="card menu-leaderboards">
+      <h3>Leaderboards</h3>
+      <div class="leaderboard-tabs">
+        <button class="leaderboard-tab active" data-key="leaderboard_flag_to_country">Flag → Country</button>
+        <button class="leaderboard-tab" data-key="leaderboard_country_to_flag">Country → Flag</button>
+        <button class="leaderboard-tab" data-key="leaderboard_flag_to_capital">Flag → Capital</button>
+      </div>
+      <div class="table-scroll">
+        <table class="leaderboard-table">
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Score</th><th>Date</th></tr>
+          </thead>
+          <tbody id="menu-leaderboard-body"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-danger" id="menu-clear-leaderboard-btn" style="align-self:flex-start;">
+        Clear leaderboard for this game
+      </button>
+    </section>
+
+    <footer class="suite-footer">
+      Leaderboards are stored locally in your browser (localStorage) and are not shared with anyone else.<br>
+      They persist on this device until you clear your browser data or use "Clear leaderboard."
+    </footer>
+  </div>
+
+  <script src="js/leaderboard.js"></script>
+  <script src="js/game-common.js"></script>
+  <script>
+    const nameInput = document.getElementById("player-name-input");
+    nameInput.value = getPlayerName();
+    nameInput.addEventListener("input", () => setPlayerName(nameInput.value.trim()));
+
+    document.querySelectorAll("[data-requires-name]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        const name = nameInput.value.trim();
+        if (!name) {
+          e.preventDefault();
+          alert("Please enter your name before starting a game.");
+          nameInput.focus();
+          return;
+        }
+        setPlayerName(name);
+      });
+    });
+
+    // ---- Leaderboard preview tabs ----
+    const tabs = document.querySelectorAll(".leaderboard-tab");
+    const tbody = document.getElementById("menu-leaderboard-body");
+    const clearBtn = document.getElementById("menu-clear-leaderboard-btn");
+    let activeKey = tabs[0].dataset.key;
+
+    function renderMenuLeaderboard(key) {
+      const entries = loadLeaderboard(key);
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No scores yet. Be the first!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries
+        .map((e, i) => {
+          const dateLabel = new Date(e.timestamp).toLocaleDateString();
+          return `<tr><td>${i + 1}</td><td>${escapeHtmlLocal(e.name)}</td><td>${e.score}</td><td>${dateLabel}</td></tr>`;
+        })
+        .join("");
+    }
+
+    function escapeHtmlLocal(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeKey = tab.dataset.key;
+        renderMenuLeaderboard(activeKey);
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (confirm("Clear the local leaderboard for this game? This can't be undone.")) {
+        clearLeaderboard(activeKey);
+        renderMenuLeaderboard(activeKey);
+      }
+    });
+
+    renderMenuLeaderboard(activeKey);
+  </script>
+</body>
+</html>
